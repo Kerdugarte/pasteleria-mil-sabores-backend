@@ -1,0 +1,7 @@
+.git
+.env
+*.sql
+target
+docs
+pruebas
+.DS_Store
