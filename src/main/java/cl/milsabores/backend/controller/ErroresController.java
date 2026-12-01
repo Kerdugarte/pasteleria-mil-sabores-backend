@@ -16,7 +16,11 @@ public class ErroresController {
         return ResponseEntity.badRequest().body(Map.of("message","Revisa los campos: "+error.getBindingResult().getFieldErrors().stream().map(e -> e.getField()+" "+e.getDefaultMessage()).distinct().collect(java.util.stream.Collectors.joining(", "))));
     }
     @ExceptionHandler(DataIntegrityViolationException.class)
-    public ResponseEntity<?> relacionado() {
+    public ResponseEntity<?> relacionado(DataIntegrityViolationException error) {
+        Throwable causa = error.getMostSpecificCause();
+        if (causa instanceof java.sql.SQLException sql && sql.getErrorCode() != 1062 && sql.getErrorCode() != 1451 && sql.getErrorCode() != 1452) {
+            return ResponseEntity.internalServerError().body(Map.of("message", "No se pudo guardar la información. Inténtalo más tarde."));
+        }
         return ResponseEntity.status(409).body(Map.of("message","El registro está duplicado o tiene datos relacionados"));
     }
 }
