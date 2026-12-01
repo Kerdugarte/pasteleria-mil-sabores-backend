@@ -11,7 +11,7 @@ public class Pedido {
     private Long id;
     @Column(unique=true, nullable=false) private String intento;
     @Column(unique=true) private String numero;
-    @ManyToOne(optional=false) @com.fasterxml.jackson.annotation.JsonIgnore private Usuario usuario;
+    @ManyToOne @com.fasterxml.jackson.annotation.JsonIgnore private Usuario usuario;
     private String cliente;
     private String email;
     private String fecha;

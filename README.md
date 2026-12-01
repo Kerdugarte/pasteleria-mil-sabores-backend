@@ -49,7 +49,7 @@ Después abre el frontend y sigue su README. No ejecutes Maven al mismo tiempo: 
 
 ## 3. Entrar a la tienda
 
-En una instalación nueva se cargan las categorías y productos iniciales y se crea el administrador configurado en `.env`. Entra con `ADMIN_EMAIL` y `ADMIN_PASSWORD`. Los clientes se registran en la tienda. El administrador crea las cuentas de vendedores.
+En una instalación nueva se cargan las categorías y productos iniciales y se crea el administrador configurado en `.env`. Entra con `ADMIN_EMAIL` y `ADMIN_PASSWORD`. Los clientes se registran en la tienda. El administrador crea las cuentas de vendedores. El vendedor puede registrar pedidos para clientes existentes en `POST /api/v1/pedidos/mostrador` y consultar clientes en `GET /api/v1/pedidos/clientes`; no puede cambiar estados.
 
 Si la base ya tiene un administrador, modificar esas variables no cambia su contraseña existente. El pago del pedido se realiza al recibir o retirar; al marcarlo entregado pasa a pagado.
 
@@ -92,3 +92,5 @@ En Swagger usa `POST /api/v1/auth/login`, copia el token de la respuesta y péga
 
 - Kerly Dugarte
 - Suimey Flores
+
+El vendedor también puede registrar pedidos para clientes sin cuenta, con nombre y teléfono opcional. Estos pedidos no crean usuarios ni aparecen en una cuenta personal. El descuento de primera compra se reserva a clientes registrados.

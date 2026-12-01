@@ -1,5 +1,6 @@
 package cl.milsabores.backend.controller;
 import cl.milsabores.backend.dto.CompraRequest;
+import cl.milsabores.backend.dto.PedidoVendedorRequest;
 import cl.milsabores.backend.model.Pedido;
 import cl.milsabores.backend.service.PedidoService;
 import jakarta.validation.Valid;
@@ -24,6 +25,16 @@ public class PedidoController {
     @PostMapping @ResponseStatus(org.springframework.http.HttpStatus.CREATED)
     public Pedido comprar(@Valid @RequestBody CompraRequest datos, Authentication auth) {
         return servicio.comprar(datos,auth.getName());
+    }
+    public record ClientePedido(Long id, String nombre, String email) {}
+    @GetMapping("/clientes")
+    public List<ClientePedido> clientes() {
+        return servicio.clientesParaPedido().stream()
+            .map(u -> new ClientePedido(u.getId(), u.getNombre(), u.getEmail())).toList();
+    }
+    @PostMapping("/mostrador") @ResponseStatus(org.springframework.http.HttpStatus.CREATED)
+    public Pedido registrar(@Valid @RequestBody PedidoVendedorRequest datos, Authentication auth) {
+        return servicio.registrarVendedor(datos, auth.getName());
     }
     @PutMapping("/{id}/estado") public Pedido estado(@PathVariable Long id,@RequestBody Map<String,String> datos) {
         return servicio.cambiarEstado(id,datos.get("estado"));
