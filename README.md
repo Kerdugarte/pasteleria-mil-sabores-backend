@@ -94,3 +94,18 @@ En Swagger usa `POST /api/v1/auth/login`, copia el token de la respuesta y péga
 - Suimey Flores
 
 El vendedor también puede registrar pedidos para clientes sin cuenta, con nombre y teléfono opcional. Estos pedidos no crean usuarios ni aparecen en una cuenta personal. El descuento de primera compra se reserva a clientes registrados.
+
+## Boletas y detalle de venta
+
+`pedido` y `detalle_pedido` conservan la orden. Al marcar un pedido como `entregado`, el backend registra el pago y crea una sola `boleta` con sus filas en `detalle_boleta`, dentro de la misma transacción. La base impide dos boletas para el mismo pedido. Cada detalle conserva el nombre, el precio unitario, la cantidad y el importe original; el catálogo puede cambiar sin alterar una venta emitida.
+
+Los pedidos pendientes o cancelados muestran un comprobante de pedido. No se emiten boletas para ellos. El vendedor consulta boletas pero no entrega pedidos ni cambia sus estados. Un cliente consulta solo sus propias boletas. Se admiten ventas sin cuenta de cliente. Son comprobantes académicos, sin integración tributaria con el SII.
+
+Consultas en Swagger:
+- `GET /api/v1/boletas`: todas para administrador/vendedor; solo propias para cliente.
+- `GET /api/v1/boletas/{id}`: boleta y sus detalles persistidos.
+- `GET /api/v1/pedidos/{id}/boleta`: boleta vinculada a un pedido; devuelve 404 si aún no existe o si el cliente no puede acceder al pedido.
+
+La emisión es automática al entregar; no hay endpoints para editar o eliminar una boleta emitida. Los reportes suman las boletas por fecha de emisión. Al iniciar se completan, con fecha de emisión actual, las boletas que falten para pedidos anteriores ya entregados y pagados. Se conservan los pedidos existentes. Regenera el modelo EER de Workbench para visualizar las dos tablas y sus relaciones nuevas.
+
+Las pruebas de `BoletaIntegrationTests` ejecutan el flujo contra MySQL y comprueban permisos HTTP, duplicados, cancelaciones y conservación del detalle. Sus datos se revierten al terminar cada prueba. Ejecutar `./mvnw test` con MySQL activo.

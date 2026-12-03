@@ -17,7 +17,7 @@ class PedidoVendedorTests {
         var pedidos = mock(PedidoRepository.class);
         var productos = mock(ProductoRepository.class);
         var usuarios = mock(UsuarioRepository.class);
-        var servicio = new PedidoService(pedidos, productos, usuarios);
+        var servicio = new PedidoService(pedidos, productos, usuarios, mock(BoletaService.class));
         var vendedor = new Usuario(); vendedor.setRol(Rol.VENDEDOR);
         var cliente = new Usuario(); cliente.setId(7L); cliente.setEmail("cliente@example.com"); cliente.setNombre("Cliente"); cliente.setRol(Rol.CLIENTE);
         var producto = new Producto(); producto.setId(1L); producto.setNombre("Torta"); producto.setPrecio(new BigDecimal("10000")); producto.setStock(5);
@@ -43,7 +43,7 @@ class PedidoVendedorTests {
         var pedidos = mock(PedidoRepository.class);
         var productos = mock(ProductoRepository.class);
         var usuarios = mock(UsuarioRepository.class);
-        var servicio = new PedidoService(pedidos, productos, usuarios);
+        var servicio = new PedidoService(pedidos, productos, usuarios, mock(BoletaService.class));
         var vendedor = new Usuario(); vendedor.setRol(Rol.VENDEDOR);
         var cliente = new Usuario(); cliente.setId(7L); cliente.setEmail("cliente@example.com"); cliente.setNombre("Cliente"); cliente.setRol(Rol.CLIENTE);
         var producto = new Producto(); producto.setId(1L); producto.setNombre("Torta"); producto.setPrecio(new BigDecimal("10000")); producto.setStock(5);
@@ -72,7 +72,7 @@ class PedidoVendedorTests {
         var pedidos = mock(PedidoRepository.class);
         var cliente = new Usuario(); cliente.setRol(Rol.CLIENTE);
         when(usuarios.findByEmailIgnoreCase("cliente@example.com")).thenReturn(Optional.of(cliente));
-        var servicio = new PedidoService(pedidos, mock(ProductoRepository.class), usuarios);
+        var servicio = new PedidoService(pedidos, mock(ProductoRepository.class), usuarios, mock(BoletaService.class));
         var error = assertThrows(ResponseStatusException.class,
             () -> servicio.registrarVendedor(new PedidoVendedorRequest(7L, null), "cliente@example.com"));
         assertEquals(403, error.getStatusCode().value());

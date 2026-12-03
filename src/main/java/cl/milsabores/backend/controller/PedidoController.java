@@ -10,8 +10,10 @@ import java.util.*;
 @RestController @RequestMapping("/api/v1/pedidos")
 public class PedidoController {
     private final PedidoService servicio;
-    public PedidoController(PedidoService servicio) {
+    private final cl.milsabores.backend.service.BoletaService boletas;
+    public PedidoController(PedidoService servicio, cl.milsabores.backend.service.BoletaService boletas) {
         this.servicio=servicio;
+        this.boletas=boletas;
     }
     private boolean cliente(Authentication auth) {
         return auth.getAuthorities().stream().anyMatch(r -> r.getAuthority().equals("ROLE_CLIENTE"));
@@ -21,6 +23,11 @@ public class PedidoController {
     }
     @GetMapping("/{id}") public Pedido buscar(@PathVariable Long id, Authentication auth) {
         return servicio.buscar(id,auth.getName(),cliente(auth));
+    }
+    @GetMapping("/{id}/boleta")
+    public cl.milsabores.backend.model.Boleta boleta(@PathVariable Long id, Authentication auth) {
+        servicio.buscar(id, auth.getName(), cliente(auth));
+        return boletas.porPedido(id);
     }
     @PostMapping @ResponseStatus(org.springframework.http.HttpStatus.CREATED)
     public Pedido comprar(@Valid @RequestBody CompraRequest datos, Authentication auth) {

@@ -16,10 +16,12 @@ public class PedidoService {
     private final PedidoRepository pedidos;
     private final ProductoRepository productos;
     private final UsuarioRepository usuarios;
-    public PedidoService(PedidoRepository pedidos, ProductoRepository productos, UsuarioRepository usuarios) {
+    private final BoletaService boletas;
+    public PedidoService(PedidoRepository pedidos, ProductoRepository productos, UsuarioRepository usuarios, BoletaService boletas) {
         this.pedidos=pedidos;
         this.productos=productos;
         this.usuarios=usuarios;
+        this.boletas=boletas;
     }
     public List<Pedido> listar(String email, boolean personal) {
         return personal ? pedidos.findByEmailOrderByIdDesc(email) : pedidos.findAll(org.springframework.data.domain.Sort.by("id").descending());
@@ -107,6 +109,11 @@ public class PedidoService {
         return pedido;
     }
     @Transactional
+    public void completarBoletaHistorica(Long id) {
+        Pedido pedido = pedidos.bloquearPorId(id).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
+        if ("entregado".equals(pedido.getEstado()) && "pagado".equals(pedido.getPago())) boletas.emitir(pedido);
+    }
+    @Transactional
     public Pedido cambiarEstado(Long id, String estado) {
         Pedido referencia=pedidos.findById(id).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
         if (referencia.getUsuario() != null) usuarios.bloquearPorEmail(referencia.getEmail()).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
@@ -116,7 +123,10 @@ public class PedidoService {
     private Pedido actualizarEstadoBloqueado(Pedido pedido,String estado) {
         if (estado==null || !List.of("pendiente","preparacion","listo","entregado","cancelado").contains(estado)) throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"Estado inválido");
         String anterior=pedido.getEstado();
-        if (anterior.equals(estado)) return pedido;
+        if (anterior.equals(estado)) {
+            if ("entregado".equals(estado) && "pagado".equals(pedido.getPago())) boletas.emitir(pedido);
+            return pedido;
+        }
         if (List.of("cancelado","entregado").contains(anterior)) throw new ResponseStatusException(HttpStatus.CONFLICT,"El pedido ya está finalizado");
         if (estado.equals("cancelado")) {
             for (DetallePedido linea:pedido.getProductos().stream().sorted(Comparator.comparing(DetallePedido::getId)).toList()) {
@@ -127,7 +137,10 @@ public class PedidoService {
             }
         }
         pedido.setEstado(estado);
-        if (estado.equals("entregado")) pedido.setPago("pagado");
+        if (estado.equals("entregado")) {
+            pedido.setPago("pagado");
+            boletas.emitir(pedido);
+        }
         if (estado.equals("cancelado")) pedido.setPago("cancelado");
         return pedido;
     }

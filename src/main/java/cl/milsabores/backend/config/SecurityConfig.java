@@ -58,7 +58,7 @@ public class SecurityConfig {
                                                 .requestMatchers(HttpMethod.GET, "/api/v1/recetas").permitAll()
                                                 .requestMatchers(HttpMethod.POST, "/api/v1/recetas", "/api/v1/mensajes")
                                                 .permitAll()
-                                                .requestMatchers("/api/v1/cuenta/**", "/api/v1/cuenta")
+                                                .requestMatchers( "/api/v1/cuenta/**", "/api/v1/cuenta")
                                                 .hasRole("CLIENTE")
                                                 .requestMatchers(HttpMethod.GET, "/api/v1/pedidos/clientes")
                                                 .hasAnyRole("ADMIN", "VENDEDOR")
@@ -71,6 +71,8 @@ public class SecurityConfig {
                                                 .requestMatchers("/api/v1/pedidos/**", "/api/v1/mensajes",
                                                                 "/api/v1/mensajes/**")
                                                 .hasRole("ADMIN")
+                                                .requestMatchers(HttpMethod.GET, "/api/v1/boletas", "/api/v1/boletas/**")
+                                                .hasAnyRole("ADMIN", "VENDEDOR", "CLIENTE")
                                                 .anyRequest().denyAll())
                                 .addFilterBefore(jwtFilter, UsernamePasswordAuthenticationFilter.class)
                                 .build();

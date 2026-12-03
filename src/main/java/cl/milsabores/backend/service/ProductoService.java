@@ -14,13 +14,15 @@ public class ProductoService {
 
     private final ProductoRepository productoRepository;
     private final CategoriaService categoriaService;
+    private final cl.milsabores.backend.repository.DetalleBoletaRepository detallesBoleta;
     private final cl.milsabores.backend.repository.DetallePedidoRepository detalles;
 
     public ProductoService(ProductoRepository productoRepository,
-                           CategoriaService categoriaService, cl.milsabores.backend.repository.DetallePedidoRepository detalles) {
+                           CategoriaService categoriaService, cl.milsabores.backend.repository.DetallePedidoRepository detalles, cl.milsabores.backend.repository.DetalleBoletaRepository detallesBoleta) {
         this.productoRepository = productoRepository;
         this.categoriaService = categoriaService;
         this.detalles=detalles;
+        this.detallesBoleta=detallesBoleta;
     }
 
     public List<Producto> listar() {
@@ -60,6 +62,7 @@ public class ProductoService {
     public void eliminar(Long id) {
         Producto producto = buscarPorId(id);
         for (var detalle:detalles.findByProductoId(id)) detalle.setProducto(null);
+        for (var detalle:detallesBoleta.findByProductoId(id)) detalle.setProducto(null);
         productoRepository.delete(producto);
     }
 
